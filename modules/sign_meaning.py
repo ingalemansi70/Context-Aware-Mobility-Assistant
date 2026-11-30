@@ -1,4 +1,4 @@
-# sign_meaning.py - understands the meaning of board part
+# sign_meaning.py - Maps detected signboard text to its contextual meaning
 
 SIGN_MEANINGS = {
     "NO RIGHT TURN": "Aage right mat mudna, mana hai",
@@ -19,19 +19,23 @@ SIGN_MEANINGS = {
 }
 
 def get_sign_meaning(text):
+    """
+    Returns the contextual Hindi meaning for the detected signboard text.
+    Falls back to the raw text if no predefined meaning is found.
+    """
     if not text:
         return "Board par kuch likha hai, samajh nahi aaya"
     
     text = text.upper().strip()
     
-    # Pehle pura board match karo
+    # Check for an exact match with a known sign
     if text in SIGN_MEANINGS:
         return SIGN_MEANINGS[text]
     
-    # Agar pura match na ho to andar ka word dhoondho
+    # Check for a partial match if exact match is not found
     for key, meaning in SIGN_MEANINGS.items():
         if key in text:
             return meaning
             
-    # Kuch bhi match na ho to wahi text bol do
+    # Return the detected text if no meaning is mapped
     return f"Board par likha hai - {text}"

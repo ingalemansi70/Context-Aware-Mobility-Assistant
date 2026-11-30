@@ -2,18 +2,18 @@
 import easyocr
 import pyttsx3
 
-# OCR Reader initialization
+# Initialize OCR reader for English text recognition
 reader = easyocr.Reader(['en'])
 
-# Text-to-Speech initialization
+# Initialize Text-to-Speech engine
 engine = pyttsx3.init()
 engine.setProperty('rate', 150)
 
-
 def read_and_speak(cropped_img):
     """
-    Image se text read karta hai aur
-    detected text ko voice mein convert karta hai.
+    Extracts text from the cropped image and
+    converts the detected text to speech output.
+    Returns the detected text as a string.
     """
 
     if cropped_img is None:
@@ -25,7 +25,7 @@ def read_and_speak(cropped_img):
         full_text = ""
 
         for bbox, text, prob in results:
-
+            # Filter low-confidence detections to improve accuracy
             if prob > 0.5:
                 full_text += text + " "
 

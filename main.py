@@ -1,46 +1,36 @@
-
 import cv2
 
 from modules.ocr_module import read_and_speak
-
 from modules.spatial_position import (
     get_position,
     get_distance_message
 )
-
-
 from modules.sign_meaning import get_sign_meaning
 from modules.voice import speak_hindi
 
-# Input image
+# Input image path
 img_path = "test.jpg"
 
-# Read image
+# Load input image
 img = cv2.imread(img_path)
 
-
 if img is None:
-
-    print("Image is not found! please check test.jpg.")
+    print("Image not found! Please check test.jpg.")
 
 else:
-
     # Get image dimensions
     h, w = img.shape[:2]
-
     print(f"Image size: {w}x{h}")
 
     # -------------------------
     # OCR TEST
     # -------------------------
-
     print("\n--- OCR TEST ---")
 
     text = read_and_speak(img)
-
     print(f"Final Output: {text}")
 
-    # Sign ka matlab nikalo
+    # Retrieve contextual meaning of the detected sign
     meaning = get_sign_meaning(text)
     print(f"Meaning: {meaning}")
     print(f"Final Speak: Center me paas me board hai, {meaning}")
@@ -48,12 +38,9 @@ else:
     # -------------------------
     # SPATIAL POSITION TEST
     # -------------------------
-
     print("\n--- SPATIAL POSITION TEST ---")
 
-    # DEMO bounding box
- 
-
+    # Demo bounding box coordinates (center region)
     x1 = int(w * 0.35)
     y1 = int(h * 0.35)
     x2 = int(w * 0.65)
@@ -72,12 +59,12 @@ else:
     distance = get_distance_message(box_height, h)
 
     print(f"Position: {position}")
-print(f"Distance: {distance}")
+    print(f"Distance: {distance}")
 
-# Final - Hindi me bolna
-meaning = get_sign_meaning(text)
-hindi_text = f"Saamne paas me board hai, {meaning}"
-print(f"Final Speak: {hindi_text}")
-speak_hindi(hindi_text)
+    # Generate final Hindi voice output
+    meaning = get_sign_meaning(text)
+    hindi_text = f"Saamne paas me board hai, {meaning}"
+    print(f"Final Speak: {hindi_text}")
+    speak_hindi(hindi_text)
 
 print("\nAll tests completed!")

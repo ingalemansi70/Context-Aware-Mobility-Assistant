@@ -1,8 +1,9 @@
 
 def get_position(x_center, frame_width):
     """
-    Object ki horizontal position identify karta hai.
-    Output: left, center, right
+    Determines the horizontal position of the object
+    within the frame.
+    Returns: "left", "center", or "right"
     """
 
     if frame_width <= 0:
@@ -20,13 +21,13 @@ def get_position(x_center, frame_width):
     else:
         return "center"
 
-
 def get_distance_message(box_height, frame_height):
     """
-    Bounding box ki height ke basis par
-    approximate distance category batata hai.
+    Estimates the relative distance category based on
+    the height of the bounding box.
 
-    Note: Ye actual distance in meters nahi hai.
+    Note: This returns a relative category,
+    not the actual distance in meters.
     """
 
     if frame_height <= 0:
