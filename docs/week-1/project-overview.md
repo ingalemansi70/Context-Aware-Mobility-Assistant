@@ -35,10 +35,10 @@ An AI-powered system designed to help visually impaired individuals understand t
 
 6. Team Contributions
 
-Member| Assigned Documentation
-Mansi Ingale| Problem Identification
-Kumudini Tomar| Brainstorm Project Ideas
-Janvi Gulhane| Project Boundaries
+Member         | Assigned Documentation
+Mansi Ingale   | Problem Identification
+Kumudini Tomar |  Project Ideas
+Janvi Gulhane  | Project Boundaries
 Ishwari Awaghad| Project Goals
 
 
