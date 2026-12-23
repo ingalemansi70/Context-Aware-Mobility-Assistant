@@ -1,70 +1,110 @@
+
 import cv2
+import pyttsx3
+import threading
+import queue
+import time
 
-from modules.ocr_module import read_and_speak
-from modules.spatial_position import (
-    get_position,
-    get_distance_message
-)
-from modules.sign_meaning import get_sign_meaning
-from modules.voice import speak_hindi
+from ocr.ocr_module import OCRModule
+from spatial.spatial_module import SpatialModule
 
-# Input image path
-img_path = "test.jpg"
+# Initialize modules
+ocr = OCRModule()
+spatial = SpatialModule()
 
-# Load input image
-img = cv2.imread(img_path)
+# Voice output queue
+voice_queue = queue.Queue()
 
-if img is None:
-    print("Image not found! Please check test.jpg.")
+def voice_worker():
+    engine = pyttsx3.init()
 
-else:
-    # Get image dimensions
-    h, w = img.shape[:2]
-    print(f"Image size: {w}x{h}")
+    while True:
+        message = voice_queue.get()
 
-    # -------------------------
-    # OCR TEST
-    # -------------------------
-    print("\n--- OCR TEST ---")
+        if message is None:
+            break
 
-    text = read_and_speak(img)
-    print(f"Final Output: {text}")
+        engine.say(message)
+        engine.runAndWait()
+        voice_queue.task_done()
 
-    # Retrieve contextual meaning of the detected sign
-    meaning = get_sign_meaning(text)
-    print(f"Meaning: {meaning}")
-    print(f"Final Speak: Center me paas me board hai, {meaning}")
+threading.Thread(
+    target=voice_worker,
+    daemon=True
+).start()
 
-    # -------------------------
-    # SPATIAL POSITION TEST
-    # -------------------------
-    print("\n--- SPATIAL POSITION TEST ---")
+# Open camera
+camera = cv2.VideoCapture(0)
 
-    # Demo bounding box coordinates (center region)
-    x1 = int(w * 0.35)
-    y1 = int(h * 0.35)
-    x2 = int(w * 0.65)
-    y2 = int(h * 0.85)
+if not camera.isOpened():
+    print("Error: Camera not available")
+    exit()
 
-    # Calculate object center
-    x_center = (x1 + x2) / 2
+last_ocr_text = ""
+last_ocr_time = 0
 
-    # Calculate bounding box height
-    box_height = y2 - y1
+print("AI MOBILITY ASSISTANT STARTED")
 
-    # Get object position
-    position = get_position(x_center, w)
+while True:
 
-    # Get approximate distance category
-    distance = get_distance_message(box_height, h)
+    ret, frame = camera.read()
 
-    print(f"Position: {position}")
-    print(f"Distance: {distance}")
+    if not ret:
+        print("Camera frame error")
+        break
 
-    # Generate final Hindi voice output
-    meaning = get_sign_meaning(text)
-    hindi_text = f"Saamne paas me board hai, {meaning}"
-    print(f"Final Speak: {hindi_text}")
-    speak_hindi(hindi_text)
+    # Spatial detection
+    spatial_results = spatial.detect_position(frame)
 
-print("\nAll tests completed!")
+    # OCR detection
+    ocr_results = ocr.detect_text(frame)
+
+    # Terminal output
+    print("\n--- SPATIAL POSITION ---")
+
+    for item in spatial_results:
+        print(
+            f"{item['object']} -> {item['position']} "
+            f"({item['confidence']}%)"
+        )
+
+    current_time = time.time()
+
+    if ocr_results:
+        print("\n--- OCR OUTPUT ---")
+
+        for item in ocr_results:
+            print(
+                f"Text: {item['text']} | "
+                f"Confidence: {item['confidence']}%"
+            )
+
+        # Announce recognized text without repeating it
+        combined_text = ". ".join(
+            item["text"] for item in ocr_results
+        )
+
+        if (combined_text != last_ocr_text or
+                current_time - last_ocr_time > 10):
+
+            voice_queue.put(combined_text)
+
+            last_ocr_text = combined_text
+            last_ocr_time = current_time
+
+    # Display camera output
+    cv2.imshow(
+        "AI Mobility Assistant",
+        frame
+    )
+
+    # Press Q to exit
+    if cv2.waitKey(1) & 0xFF == ord('q'):
+        break
+
+camera.release()
+cv2.destroyAllWindows()
+
+voice_queue.put(None)
+
+print("AI Mobility Assistant stopped")
