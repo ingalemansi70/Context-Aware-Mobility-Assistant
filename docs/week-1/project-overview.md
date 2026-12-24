@@ -35,11 +35,12 @@ An AI-powered system designed to help visually impaired individuals understand t
 
 6. Team Contributions
 
-Member         | Assigned Documentation
-Mansi Ingale   | Problem Identification
-Kumudini Tomar |  Project Ideas
-Janvi Gulhane  | Project Boundaries
-Ishwari Awaghad| Project Goals
+| Member Name | Work Completed | Commit ID |
+|---|---|---|
+| Mansi Ingale | Problem Identification and Project Documentation |6b6b324efad5a1806d398e92d9d3a80e4aa1fb1e  |
+| Kumudini | Brainstorming Project Ideas | b2d1b071534d9bffddc4ff9486d779639eb5289a |
+| Member 3 | Project Goals Documentation | 58805f12d8f72a51b17626506700dc98b962beb6 |
+| Member 4 | Project Boundaries Documentation | f318cfeb912e8da6d5bcb134a7316a45c8eb0f8f |
 
 
 7. Expected Outcome
